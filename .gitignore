@@ -1,0 +1,21 @@
+build/
+testenv/
+phase0/3ds/build/
+testenv-hw/
+testenv-b/
+src/3ds/preset_local.h
+release/
+tools/makerom
+# personal notes and the original probe, not published
+PLAN.md
+PORTS-TODO.md
+SLEEP-RESEARCH.md
+CLAUDE.md
+phase0/
+.DS_Store
+third_party/
+tools/bannertool
+videos/*/node_modules
+videos/*/renders
+videos/
+.claude/

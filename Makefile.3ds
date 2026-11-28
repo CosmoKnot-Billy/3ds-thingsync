@@ -1,0 +1,113 @@
+# 3DS build of the app: build/3ds/3DS-ThingSync.3dsx
+#
+#   make -f Makefile.3ds
+#   make -f Makefile.3ds DEV_PEER=... DEV_HOST=... DEV_PORT=... DEV_FOLDER=...
+#        (test builds: settings to use when config.ini doesn't have them)
+#
+# Usually run through the root Makefile: "make 3ds" or "make 3ds-test".
+
+DEVKITPRO ?= /opt/devkitpro
+DEVKITARM ?= $(DEVKITPRO)/devkitARM
+TOOLS     := $(DEVKITPRO)/tools/bin
+CC        := $(DEVKITARM)/bin/arm-none-eabi-gcc
+
+WOLF  := third_party/wolfssl-5.9.4-stable
+BUILD := build/3ds
+APP   := 3DS-ThingSync
+# The version, in one place: the app shows it, and the .cia carries it
+# (FBI shows it). Bump it for every build people get.
+VER_MAJOR := 0
+VER_MINOR := 9
+VER_MICRO := 0
+VER_TAG   := beta
+
+ARCH   := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
+DEFS   := -D__3DS__ -DWOLFSSL_USER_SETTINGS -DAPP_VERSION='"$(VER_MAJOR).$(VER_MINOR).$(VER_MICRO)$(if $(VER_TAG), $(VER_TAG))"'
+ifneq ($(DEV_PEER),)
+DEFS   += -DDEV_PEER='"$(DEV_PEER)"'
+endif
+ifneq ($(DEV_HOST),)
+DEFS   += -DDEV_HOST='"$(DEV_HOST)"'
+endif
+ifneq ($(DEV_PORT),)
+DEFS   += -DDEV_PORT='"$(DEV_PORT)"'
+endif
+ifneq ($(DEV_FOLDER),)
+DEFS   += -DDEV_FOLDER='"$(DEV_FOLDER)"'
+endif
+ifneq ($(DEV_TEST_FILE),)
+DEFS   += -DDEV_TEST_FILE=1
+endif
+ifneq ($(DEV_SURVEY),)
+DEFS   += -DDEV_SURVEY=1
+endif
+ifneq ($(DEV_PRESET_GBA_TEST),)
+DEFS   += -DDEV_PRESET_GBA_TEST=1
+endif
+ifneq ($(DEV_FRESH),)
+DEFS   += -DDEV_FRESH=1
+endif
+ifneq ($(DEV_PRESET_GBA),)
+DEFS   += -DDEV_PRESET_GBA=1
+endif
+ifneq ($(DEV_OLD3DS),)
+DEFS   += -DDEV_OLD3DS=1
+endif
+INC    := -Isrc/tls -I$(WOLF) -I$(DEVKITPRO)/libctru/include
+CFLAGS := -O2 -g -Wall -Wextra -Wno-unused-parameter -ffunction-sections -fdata-sections \
+          $(ARCH) $(DEFS) $(INC)
+WOLF_CFLAGS := -O2 -w -ffunction-sections -fdata-sections $(ARCH) -D__3DS__ -DWOLFSSL_USER_SETTINGS $(INC)
+LDFLAGS := -specs=3dsx.specs -g $(ARCH) -Wl,--gc-sections -L$(DEVKITPRO)/libctru/lib
+
+WOLF_SRC := $(addprefix $(WOLF)/src/, ssl.c internal.c tls.c tls13.c keys.c wolfio.c) \
+            $(addprefix $(WOLF)/wolfcrypt/src/, aes.c asn.c chacha.c \
+              chacha20_poly1305.c coding.c curve25519.c ecc.c ed25519.c \
+              error.c fe_low_mem.c ge_low_mem.c hash.c hmac.c kdf.c logging.c \
+              memory.c poly1305.c random.c sha.c sha256.c sha512.c signature.c \
+              sp_int.c wc_encrypt.c wc_port.c wolfmath.c)
+APP_SRC := $(wildcard src/core/*.c) src/platform/3ds/platform_3ds.c src/3ds/main.c src/3ds/ui.c src/third/qrcodegen.c
+
+WOLF_OBJ := $(patsubst $(WOLF)/%.c,$(BUILD)/wolfssl/%.o,$(WOLF_SRC))
+APP_OBJ  := $(patsubst src/%.c,$(BUILD)/%.o,$(APP_SRC))
+$(BUILD)/third/%.o: CFLAGS += -w
+HEADERS  := $(wildcard src/*/*.h src/*/*/*.h)
+
+$(BUILD)/$(APP).3dsx: $(BUILD)/$(APP).elf $(BUILD)/$(APP).smdh
+	$(TOOLS)/3dsxtool $< $@ --smdh=$(BUILD)/$(APP).smdh
+
+$(BUILD)/$(APP).smdh: assets/icon.png
+	@mkdir -p $(BUILD)
+	$(TOOLS)/smdhtool --create "3DS ThingSync" "Sync files with Syncthing" "3DS ThingSync" \
+	    assets/icon.png $@
+
+$(BUILD)/$(APP).elf: $(APP_OBJ) $(WOLF_OBJ)
+	$(CC) $(LDFLAGS) -o $@ $^ -lcitro2d -lcitro3d -lctru -lm
+
+$(BUILD)/wolfssl/%.o: $(WOLF)/%.c src/tls/user_settings.h
+	@mkdir -p $(dir $@)
+	$(CC) $(WOLF_CFLAGS) -c -o $@ $<
+
+# The app's own files depend on the DEV_* settings, so rebuild them always.
+$(BUILD)/%.o: src/%.c $(HEADERS) FORCE
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+FORCE:
+.PHONY: FORCE
+
+src/core/webpage.c: web/index.html tools/embed.py
+	python3 -I tools/embed.py web/index.html $@
+
+# The app as an installable .cia (HOME Menu icon + banner). Needs tools/makerom
+# (Project_CTR makerom v0.19.0, macOS arm64). Settings: assets/app.rsf.
+# HOME Menu banner: picture + chime (redraw with tools/make_banner.py).
+# Needs tools/bannertool (github.com/carstene1ns/3ds-bannertool, v1.2.3).
+$(BUILD)/banner.bnr: assets/banner.png assets/banner.wav
+	@mkdir -p $(BUILD)
+	tools/bannertool makebanner -i assets/banner.png -a assets/banner.wav -o $@
+
+cia: $(BUILD)/$(APP).elf $(BUILD)/$(APP).smdh $(BUILD)/banner.bnr
+	tools/makerom -f cia -o $(BUILD)/$(APP).cia -rsf assets/app.rsf -target t -exefslogo \
+	    -elf $(BUILD)/$(APP).elf -icon $(BUILD)/$(APP).smdh -banner $(BUILD)/banner.bnr \
+	    -major $(VER_MAJOR) -minor $(VER_MINOR) -micro $(VER_MICRO)
+.PHONY: cia

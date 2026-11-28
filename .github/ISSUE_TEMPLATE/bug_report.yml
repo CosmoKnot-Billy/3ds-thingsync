@@ -1,0 +1,34 @@
+name: Bug report
+description: Something didn't sync, crashed, or looked wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! The most useful thing is the **bug report file**: open the 3DS's web page (the address on its top screen) and click **Download bug report** (in the Log section). It has the app version, your settings (no password) and the logs.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? What did the 3DS screen say?
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Which 3DS?
+      placeholder: e.g. New 3DS XL, Old 2DS
+    validations:
+      required: true
+  - type: input
+    id: others
+    attributes:
+      label: Which devices does it sync with?
+      placeholder: e.g. Windows PC (Syncthing 1.29), Anbernic RG35XX (muOS)
+  - type: textarea
+    id: report
+    attributes:
+      label: Bug report file
+      description: Drag the 3DS-ThingSync-report.txt file here. If the app crashed and the page won't open, attach the newest file from sdmc:/3ds/3ds-ThingSync/logs/ instead.
+    validations:
+      required: false

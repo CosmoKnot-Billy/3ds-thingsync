@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3DS ThingSync</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADqklEQVR42t1aPWhUQRBOeSbRs7NTicZCAieoETXxFH+ipZVFwMqAjVbpLA4iFkIam6RTECwEG7ETFFJpqYiCcJUiiCAnCGIhrPtt3hxz+/b3vd276MLA8d7b2e+bmZ3dnb2xMUfbsftIW0pnxNIei2myQ7Po2JMitoj0CkxNH/hWCuCTZ5ZEY+WFaNx7uynyN54lItLKCn7iyoqYffRRbHz+KajhN57hXRYSRdjUBr99ZkHsWn8ner//CL3hGd7hm0QkmpxAJ0XYbFt+LJY3vghbwzt8kyicOpxAr6rFx6+uisbdV/14v/36q5UA3vXnheyDvjU80uOpMg749PwmcALDxOcBUx9FROqsQKIdHT6TJxYHMwwThIdvDuAbU1+VqaTu6DCKITBx6WZ5YBkKyC4UCiFZCN/iNw89EoyRhcD40lqw60PXAVsoYqykBEqWl5YLcTd9HxSWmjcCPeEnoJTr4A9fDrJQKAE1jtSpkwgwkpsAXDwQChr4PQdPiuPzF8Tc6YuVBH2hw0pCju3JTm4CenzqFqkDnpNweRwYKhFApvApIhB3XnbFWldECfpQf5/hHIudncCAEulWkysJQCx4EhsBFboslBxesBPgCmy7yFwEaD3hBowioPJ4gAtzEtBD2LIBNBPg4YOl3zaJchKA8G2HJYzMBHhH1yEkNwEeRhZDmgmELia5spAtpSYnkGMdSE7AtZSnXold25EsBIYhWUNo596j4tCxs5U9gL7QMbI5MDUzV3sOQEdyAqFpdLp1agBMSDbi2QcCHcnTqL4PQmd++qIj4b5ziwNgYvM/BDr4kZROacqI/v2QmQAU4gD+8P13dZ6FqIpCUQohpVPXV2sTgA4OEmNgLBoXGIDFEgllAlRde/PtV6myAGX83Lp/dqE2Aejg522MoTdgsVT1ygRgBVdxSlUXivOqPgeqEKA5AJ3Q7SqKGcKoTACxx0siJkXkzpSTGDpdhgMmw0Q2ELjxQDzt/rAquvb8U98DKdModEK3rQETsHkJQNH5J12jEr3CnHIhc1W20YDJUGqxrAO3npWsAcWI0ZiySlTJsqhIYAydBLAAU3AaRS5GvB24/0Exh1QpbEXVW7WaEI0LDMBiKa946kLSrVAOiSkt1q1yYywa11N+T1/cDb1XGHpxN7S8DmBkPd4Hgnc5yutJLziqSK0LjtRXTMGS6oop5SVffxdpAU272hyXfM0tdjMfd82a8qJ7SODz3taPBPx/8WePf/HvNn8BEZDaEkRxEcUAAAAASUVORK5CYII=">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--mute:#667085;--line:#e3e6eb;--acc:#d6283b;--ok:#1f9d55;--warn:#c27c0e;--bad:#c62828;--chip:#eef0f4}
+@media (prefers-color-scheme:dark){:root{--bg:#14161b;--card:#1d2027;--ink:#e8eaee;--mute:#9aa3b2;--line:#2c3039;--chip:#272b33}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header .logo{width:32px;height:32px;border-radius:7px;flex:none}
+header h1{font-size:17px;margin:0;font-weight:650}
+header .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:var(--chip);font-size:12.5px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.busy{background:#2f74d0}
+main{max-width:1080px;margin:0 auto;padding:18px 20px 60px;display:grid;grid-template-columns:1fr 340px;gap:18px}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+main>*{min-width:0} /* long IDs and log lines wrap instead of widening the page */
+#log,.kv>*{overflow-wrap:anywhere;word-break:break-word}
+.pill{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.notice a{color:inherit;text-decoration:underline}
+header>button{white-space:nowrap}
+@media (max-width:520px){header{gap:4px 10px;padding:10px 12px;flex-wrap:wrap}header h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}header .sp{display:none}header .pill{order:5;flex-basis:100%;background:none;padding:0 0 0 42px}main{padding:12px 12px 48px;gap:12px}.kv{grid-template-columns:96px 1fr}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:18px}
+section>h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:0;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+section>h2 .sp{flex:1}
+.row{padding:11px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .top{display:flex;align-items:center;gap:10px;cursor:pointer}
+.row .name{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .meta{color:var(--mute);font-size:12.5px;margin-top:3px;word-break:break-all}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:13px;margin-top:8px}
+.kv div:nth-child(odd){color:var(--mute)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button,a.btn{font:inherit;text-decoration:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:6px 12px;border-radius:7px;cursor:pointer}
+button:hover{filter:brightness(.96)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.small,a.btn.small{padding:3px 9px;font-size:12.5px}
+.notice{background:#fff7e0;border:1px solid #f0d58a;color:#5c4400;border-radius:10px;padding:12px 16px;margin-bottom:18px}
+@media (prefers-color-scheme:dark){.notice{background:#3a3115;border-color:#6b5a22;color:#f3e3ae}}
+.notice b{font-weight:650}
+#log{font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:300px;overflow:auto;padding:10px 16px;margin:0;color:var(--mute)}
+.bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:#2f74d0;width:0;transition:width .4s}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
+/* dialog */
+dialog{border:0;border-radius:12px;padding:0;width:min(640px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,12,16,.45)}
+dialog h3{margin:0;padding:14px 18px;border-bottom:1px solid var(--line);font-size:16px}
+.tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:none;border-bottom:2px solid transparent;border-radius:0;padding:10px 10px;color:var(--mute);white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
+.pane{padding:14px 18px;display:none;max-height:60vh;overflow:auto}
+.pane.on{display:block}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+label:first-child{margin-top:0}
+.hint{color:var(--mute);font-size:12.5px;font-weight:400;margin-top:3px}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.check{display:flex;gap:8px;align-items:center;font-weight:400;margin:8px 0}
+.foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line)}
+.foot .sp{flex:1}
+.err{color:var(--bad);font-size:13px;align-self:center}
+.browse{border:1px solid var(--line);border-radius:7px;margin-top:6px;max-height:220px;overflow:auto;display:none}
+.browse div{padding:5px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--line)}
+.browse div:hover{background:var(--chip)}
+.browse .f{color:var(--mute);cursor:default}
+.inline{display:flex;gap:8px}.inline>*{flex:1}.inline>button{flex:0 0 auto}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADqklEQVR42t1aPWhUQRBOeSbRs7NTicZCAieoETXxFH+ipZVFwMqAjVbpLA4iFkIam6RTECwEG7ETFFJpqYiCcJUiiCAnCGIhrPtt3hxz+/b3vd276MLA8d7b2e+bmZ3dnb2xMUfbsftIW0pnxNIei2myQ7Po2JMitoj0CkxNH/hWCuCTZ5ZEY+WFaNx7uynyN54lItLKCn7iyoqYffRRbHz+KajhN57hXRYSRdjUBr99ZkHsWn8ner//CL3hGd7hm0QkmpxAJ0XYbFt+LJY3vghbwzt8kyicOpxAr6rFx6+uisbdV/14v/36q5UA3vXnheyDvjU80uOpMg749PwmcALDxOcBUx9FROqsQKIdHT6TJxYHMwwThIdvDuAbU1+VqaTu6DCKITBx6WZ5YBkKyC4UCiFZCN/iNw89EoyRhcD40lqw60PXAVsoYqykBEqWl5YLcTd9HxSWmjcCPeEnoJTr4A9fDrJQKAE1jtSpkwgwkpsAXDwQChr4PQdPiuPzF8Tc6YuVBH2hw0pCju3JTm4CenzqFqkDnpNweRwYKhFApvApIhB3XnbFWldECfpQf5/hHIudncCAEulWkysJQCx4EhsBFboslBxesBPgCmy7yFwEaD3hBowioPJ4gAtzEtBD2LIBNBPg4YOl3zaJchKA8G2HJYzMBHhH1yEkNwEeRhZDmgmELia5spAtpSYnkGMdSE7AtZSnXold25EsBIYhWUNo596j4tCxs5U9gL7QMbI5MDUzV3sOQEdyAqFpdLp1agBMSDbi2QcCHcnTqL4PQmd++qIj4b5ziwNgYvM/BDr4kZROacqI/v2QmQAU4gD+8P13dZ6FqIpCUQohpVPXV2sTgA4OEmNgLBoXGIDFEgllAlRde/PtV6myAGX83Lp/dqE2Aejg522MoTdgsVT1ygRgBVdxSlUXivOqPgeqEKA5AJ3Q7SqKGcKoTACxx0siJkXkzpSTGDpdhgMmw0Q2ELjxQDzt/rAquvb8U98DKdModEK3rQETsHkJQNH5J12jEr3CnHIhc1W20YDJUGqxrAO3npWsAcWI0ZiySlTJsqhIYAydBLAAU3AaRS5GvB24/0Exh1QpbEXVW7WaEI0LDMBiKa946kLSrVAOiSkt1q1yYywa11N+T1/cDb1XGHpxN7S8DmBkPd4Hgnc5yutJLziqSK0LjtRXTMGS6oop5SVffxdpAU272hyXfM0tdjMfd82a8qJ7SODz3taPBPx/8WePf/HvNn8BEZDaEkRxEcUAAAAASUVORK5CYII=">
+  <h1 id="h-name">3DS ThingSync</h1>
+  <span class="pill"><span class="dot" id="h-dot"></span><span id="h-state">Loading…</span></span>
+  <span class="sp"></span>
+  <button class="pri" onclick="act('sync')">Sync now</button>
+</header>
+<main>
+  <div>
+    <div id="offers"></div>
+    <section>
+      <h2>Folders<span class="sp"></span><button class="small" onclick="editFolder(-1)">+ Add Folder</button></h2>
+      <div id="folders"></div>
+    </section>
+    <section>
+      <h2>Log<span class="sp"></span><a class="btn small" href="/api/report" download>Download bug report</a></h2>
+      <pre id="log"></pre>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>This Device<span class="sp"></span><button class="small" onclick="editSettings()">Settings</button></h2>
+      <div class="row">
+        <div class="name" id="me-name"></div>
+        <div class="kv">
+          <div>Status</div><div id="me-status"></div>
+          <div>Address</div><div id="me-ip"></div>
+          <div>Version</div><div id="me-ver"></div>
+          <div>Device ID</div><div class="mono" id="me-id"></div>
+        </div>
+        <div class="bar" id="me-barw" style="display:none"><i id="me-bar"></i></div>
+        <div class="meta" id="me-prog"></div>
+        <div class="meta" id="me-result"></div>
+      </div>
+    </section>
+    <section>
+      <h2>Remote Devices<span class="sp"></span><button class="small" onclick="editDevice(-1)">+ Add Device</button></h2>
+      <div id="devices"></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg"><form method="dialog" onsubmit="return false">
+  <h3 id="dlg-title"></h3>
+  <div class="tabs" id="dlg-tabs"></div>
+  <div id="dlg-body"></div>
+  <div class="foot"><button type="button" id="dlg-del" onclick="dlgDelete()" style="display:none">Remove</button><span class="err" id="dlg-err"></span><span class="sp"></span><button type="button" onclick="dlg.close()">Cancel</button><button type="button" class="pri" onclick="dlgSave()">Save</button></div>
+</form></dialog>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let CFG=null, ST=null, logCount=0, dlgSaveFn=null, dlgDelFn=null;
+const TYPES={sendreceive:"Send & Receive",sendonly:"Send Only",receiveonly:"Receive Only"};
+const VERS={none:"No File Versioning",trashcan:"Trash Can File Versioning",simple:"Simple File Versioning",staggered:"Staggered File Versioning"};
+const STATE={idle:["Up to Date","ok"],scanning:["Scanning","busy"],syncing:["Syncing","busy"],"not-shared":["Not shared by the other device","warn"],"paused-remote":["Paused on the other device","warn"],paused:["Paused","warn"],error:["Error","bad"],unknown:["Waiting to connect",""]};
+
+async function api(path,body){
+  const o=body===undefined?{}:{method:"POST",headers:{"X-3DS-Sync":"1","Content-Type":"application/json"},body:typeof body==="string"?body:JSON.stringify(body)};
+  const r=await fetch(path,o); const j=await r.json().catch(()=>({error:"Bad reply"}));
+  if(r.status===409) await loadConfig(); /* our copy was old: refresh it */
+  if(!r.ok) throw new Error(j.error||("HTTP "+r.status)); return j;
+}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Flicker-free: only touch the page where something changed. */
+function setText(el,t){if(typeof el==="string")el=$(el);if(el&&el.textContent!==t)el.textContent=t}
+function setHTML(el,h){if(el.__h!==h){el.__h=h;el.innerHTML=h}}
+function fmtBytes(n){if(n<1024)return n+" B";const u=["KB","MB","GB"];let i=-1;do{n/=1024;i++}while(n>=1024&&i<2);return n.toFixed(n<10?1:0)+" "+u[i]}
+function devName(id){const d=(CFG.devices||[]).find(d=>d.id===id);return d?(d.name||id.slice(0,7)):id.slice(0,7)}
+async function act(what){try{await api("/api/"+what,"")}catch(e){alert(e.message)}}
+
+/* ---------- drawing ---------- */
+const open_={};
+function drawFolders(){
+  let h="";
+  CFG.folders.forEach((f,i)=>{
+    const st=(ST&&ST.folders[f.id])||"unknown"; let [txt,cls]=STATE[st]||[st,""];
+    if(st==="syncing"&&ST.bytesTotal>0) txt+=` (${Math.floor(100*ST.bytesDone/ST.bytesTotal)}%)`;
+    const shared=f.devices?f.devices.split(",").filter(Boolean).map(devName).join(", "):"All devices";
+    h+=`<div class="row"><div class="top" onclick="toggle('f${i}')"><span class="dot ${cls}" id="fd${i}"></span><span class="name">${esc(f.label||f.id)}</span><span class="pill" id="fs${i}">${esc(txt)}</span></div>
+    <div id="f${i}" style="display:${open_["f"+i]?"block":"none"}"><div class="kv">
+      <div>Folder ID</div><div class="mono">${esc(f.id)}</div><div>Folder Path</div><div class="mono">${esc(f.path)}</div>
+      <div>Folder Type</div><div>${TYPES[f.type]||f.type}</div><div>Rescan</div><div>every ${f.rescan} s</div>
+      <div>File Versioning</div><div>${VERS[f.versioning]||f.versioning}</div><div>Shared With</div><div>${esc(shared)}</div>
+      ${f.include?`<div>Only these files</div><div class="mono">${esc(f.include)}</div>`:""}
+      ${f.convert?`<div>Conversion</div><div>${esc(f.convert)}</div>`:""}${f.app?`<div>App</div><div>${esc(f.app)}</div>`:""}
+    </div><div class="btns"><button type="button" class="small" onclick="pauseFolder(${i})">${f.paused?"Resume":"Pause"}</button><button type="button" class="small" onclick="editFolder(${i})">Edit</button></div></div></div>`;
+  });
+  setHTML($("folders"),h||`<div class="row meta">No folders yet. Share a folder with this 3DS from another device's Syncthing, or add one here.</div>`);
+}
+function drawDevices(){
+  let h="";
+  CFG.devices.forEach((d,i)=>{
+    const conn=ST&&ST.connected&&ST.peerID&&ST.peerID===d.id;
+    h+=`<div class="row"><div class="top" onclick="toggle('d${i}')"><span class="dot ${d.paused?"warn":conn?"ok":""}" id="dd${i}"></span><span class="name">${esc(d.name||d.id.slice(0,7))}</span><span class="pill" id="ds${i}">${d.paused?"Paused":conn?"Connected":"Disconnected"}</span></div>
+    <div id="d${i}" style="display:${open_["d"+i]?"block":"none"}"><div class="kv"><div>Device ID</div><div class="mono">${esc(d.id)}</div>
+    <div>Address</div><div>${esc(d.address)}${d.lastAddress?` (last seen ${esc(d.lastAddress)}:${esc(d.lastPort)})`:""}</div>
+    <div>Client</div><div id="dc${i}">${conn?esc(ST.peerClient):"–"}</div></div>
+    <div class="btns"><button type="button" class="small" onclick="pauseDevice(${i})">${d.paused?"Resume":"Pause"}</button><button type="button" class="small" onclick="editDevice(${i})">Edit</button></div></div></div>`;
+  });
+  setHTML($("devices"),h||`<div class="row meta">No devices yet. Add your computer's Syncthing device ID (Actions › Show ID).</div>`);
+}
+function toggle(id){open_[id]=!open_[id];$(id).style.display=open_[id]?"block":"none"}
+function drawStatus(){
+  const s=ST; setText("h-name",CFG.deviceName||"3DS ThingSync"); document.title=(CFG.deviceName||"3DS")+" · 3DS ThingSync";
+  setText("me-name",CFG.deviceName); setText("me-status",s.status); setText("me-ip",s.ip?`${s.ip}:${CFG.guiPort}`:"–");
+  setText("me-ver",s.version); setText("me-id",s.myID);
+  const busy=s.filesTotal>0&&s.filesDone<s.filesTotal;
+  $("me-barw").style.display=busy?"block":"none";
+  if(busy){const p=s.bytesTotal?Math.floor(100*s.bytesDone/s.bytesTotal):0;$("me-bar").style.width=p+"%";
+    setText("me-prog",`File ${Math.min(s.filesDone+1,s.filesTotal)} of ${s.filesTotal} · ${fmtBytes(s.bytesDone)} of ${fmtBytes(s.bytesTotal)} (${p}%)`+(s.currentFile?" · "+s.currentFile:""))}
+  else setText("me-prog","");
+  setText("me-result",(s.result||[]).join(" · "));
+  const dot=$("h-dot"); let txt, cls;
+  if(s.pendingRestart){txt="Applying settings…";cls="busy"} else if(s.connected){txt="Connected to "+(s.peerName||"device");cls="ok"} else {txt=s.status||"Not connected";cls=s.resultKind<0?"bad":""}
+  setText("h-state",txt); dot.className="dot "+cls;
+  CFG.folders.forEach((f,i)=>{const st=s.folders[f.id]||"unknown";let [t,c]=STATE[st]||[st,""];if(st==="syncing"&&s.bytesTotal>0)t+=` (${Math.floor(100*s.bytesDone/s.bytesTotal)}%)`;const e=$("fs"+i);if(e){setText(e,t);$("fd"+i).className="dot "+c}});
+  CFG.devices.forEach((d,i)=>{const conn=s.connected&&s.peerID===d.id;const e=$("ds"+i);if(e){setText(e,d.paused?"Paused":conn?"Connected":"Disconnected");$("dd"+i).className="dot "+(d.paused?"warn":conn?"ok":"");setText("dc"+i,conn?s.peerClient:"–")}});
+  let o=s.lastRunCrashed?`<div class="notice"><b>The app didn't close normally last time</b> (a crash, freeze or power off). If something went wrong, please <a href="/api/report" download>download a bug report</a> and include it when you report the problem.</div>`:"";
+  o+=CFG&&!CFG.hasPassword?`<div class="notice"><b>No password set.</b> Anyone on this Wi-Fi can open this page and change what the 3DS shares while the app is open. <div class="btns"><button type="button" class="pri small" onclick="editSettings()">Set a password</button></div></div>`:""; (s.pendingDevices||[]).forEach(pd=>{o+=`<div class="notice">Device <b>${esc(pd.name||pd.id.slice(0,7))}</b> (${esc(pd.id)}) at ${esc(pd.ip)} wants to connect.<div class="btns"><button type="button" class="pri small" onclick='editDevice(-1,{id:${esc(JSON.stringify(pd.id))},name:${esc(JSON.stringify(pd.name))}})'>Add Device</button><button type="button" class="small" onclick='dismiss(${esc(JSON.stringify(pd.id))})'>Ignore</button></div></div>`});
+  (s.offers||[]).forEach(of=>{o+=`<div class="notice"><b>${esc(devName(of.device))}</b> wants to share folder <b>${esc(of.label||of.id)}</b> (${esc(of.id)}).<div class="btns"><button type="button" class="pri small" onclick='addOffered(${esc(JSON.stringify(of))})'>Add</button><button type="button" class="small" onclick='dismiss(${esc(JSON.stringify(of.id))})'>Ignore</button></div></div>`});
+  setHTML($("offers"),o);
+}
+async function pollLog(){
+  try{const j=await api("/api/log?after="+logCount);if(j.lines.length){const el=$("log"),atEnd=el.scrollTop+el.clientHeight>=el.scrollHeight-4;el.append(j.lines.join("\n")+"\n");
+    while(el.textContent.length>60000)el.textContent=el.textContent.slice(-50000);if(atEnd)el.scrollTop=el.scrollHeight}logCount=j.count}catch(e){}
+}
+async function loadConfig(){CFG=await api("/api/config");drawFolders();drawDevices()}
+async function tick(){
+  try{ST=await api("/api/status");if(!CFG||CFG.rev!==ST.configRev)await loadConfig();drawStatus();await pollLog()}
+  catch(e){setText("h-state","3DS not reachable (is the app open?)");$("h-dot").className="dot bad"}
+  setTimeout(tick,1500);
+}
+async function saveConfig(){await api("/api/config",CFG);await loadConfig()}
+
+/* ---------- dialogs ---------- */
+const dlg=$("dlg");
+function openDlg(title,tabs,save,del){
+  setText("dlg-title",title);setText("dlg-err","");dlgSaveFn=save;dlgDelFn=del;$("dlg-del").style.display=del?"":"none";
+  $("dlg-tabs").innerHTML=tabs.map((t,i)=>`<button type="button" class="${i?"":"on"}" onclick="tab(${i})">${t[0]}</button>`).join("");
+  $("dlg-tabs").style.display=tabs.length>1?"flex":"none";
+  $("dlg-body").innerHTML=tabs.map((t,i)=>`<div class="pane ${i?"":"on"}">${t[1]}</div>`).join("");
+  dlg.showModal();
+}
+function tab(n){[...$("dlg-tabs").children].forEach((b,i)=>b.classList.toggle("on",i===n));[...$("dlg-body").children].forEach((p,i)=>p.classList.toggle("on",i===n))}
+async function dlgSave(){try{await dlgSaveFn();dlg.close()}catch(e){setText("dlg-err",e.message)}}
+async function dlgDelete(){if(!confirm("Remove it? Files on the SD card are not deleted."))return;try{await dlgDelFn();dlg.close()}catch(e){setText("dlg-err",e.message)}}
+const v=id=>$(id).value.trim(), sel=(id,opts,cur)=>`<select id="${id}">`+Object.entries(opts).map(([k,t])=>`<option value="${k}"${k===cur?" selected":""}>${esc(t)}</option>`).join("")+"</select>";
+const field=(id,label,val,hint,type)=>`<label for="${id}">${label}</label><input type="${type||"text"}" id="${id}" value="${esc(val)}">${hint?`<div class="hint">${hint}</div>`:""}`;
+
+/* A new folder ID the way Syncthing makes them: two groups of five lowercase letters/digits, e.g. "yrph3-f9vwx". */
+function newFolderId(){const c="abcdefghijklmnopqrstuvwxyz0123456789",r=new Uint8Array(10);crypto.getRandomValues(r);let o="";r.forEach((b,k)=>{if(k===5)o+="-";o+=c[b%36]});return o}
+function editFolder(i,preset){
+  const f=i>=0?CFG.folders[i]:Object.assign({id:newFolderId(),label:"",path:"sdmc:/",type:"sendreceive",paused:false,devices:"",rescan:60,include:"",ignore:"",convert:"",app:"",versioning:"simple",keep:5,days:0},preset||{});
+  const shared=f.devices?f.devices.split(",").filter(Boolean):CFG.devices.map(d=>d.id);
+  const devs=CFG.devices.map((d,k)=>`<label class="check"><input type="checkbox" id="share${k}" ${shared.includes(d.id)?"checked":""}> ${esc(d.name||d.id.slice(0,7))}</label>`).join("")||`<div class="hint">No devices yet.</div>`;
+  openDlg(i>=0?"Edit Folder ("+(f.label||f.id)+")":"Add Folder",[
+    ["General",field("ff-label","Folder Label",f.label,"Your name for it, shown on this page.")+
+      field("ff-id","Folder ID",f.id,i>=0?"Must be the same on every device that shares this folder.":"Made up for you, Syncthing-style. Must be the same on every device that shares this folder.")+
+      `<label for="ff-path">Folder Path</label><div class="inline"><input type="text" id="ff-path" value="${esc(f.path)}"><button type="button" onclick="browse('ff-path','ff-br')">Browse</button></div><div class="browse" id="ff-br"></div><div class="hint">Where it lives on the 3DS's SD card, e.g. sdmc:/roms/gba/saves</div>`],
+    ["Sharing",`<div class="hint" style="margin-bottom:6px">Which devices this folder syncs with.</div>`+devs],
+    ["File Versioning",`<label>File Versioning</label>${sel("ff-vers",VERS,f.versioning)}<div class="hint">When a file here is replaced or deleted by a sync, the old copy is kept in the app's versions/ folder.</div>`+
+      field("ff-keep","Keep Versions",f.keep,"Simple: how many old copies of each file to keep.","number")+field("ff-days","Clean Out After (days)",f.days,"Trash Can / Staggered: delete old copies after this many days. 0 = never.","number")],
+    ["Ignore Patterns",`<label for="ff-ign">Ignore Patterns</label><textarea id="ff-ign" placeholder="// one pattern per line, like .stignore&#10;*.png&#10;/Screenshots">${esc(f.ignore)}</textarea><div class="hint">Files matching these are left alone. (Coming soon in the sync engine; saved now.)</div>`+
+      field("ff-inc","Only Sync These Files",f.include,"3DS extra: e.g. <code>*.srm;*.state;*.state?</code>. Empty = everything. * never crosses folders.")],
+    ["Advanced",`<label>Folder Type</label>${sel("ff-type",TYPES,f.type)}<div class="hint">Receive Only: a mirror; changes made on the 3DS are never sent. Send Only: the other side's changes are never applied here.</div>`+
+      field("ff-rescan","Rescan Interval (s)",f.rescan,"How often to look for changes made on the 3DS.","number")+
+      `<label>Save-state conversion</label>${sel("ff-conv",{"":"None","retroarch-states":"RetroArch states ⇄ gpSP-3D (same slot numbers)","retroarch-states-auto-first":"RetroArch states ⇄ gpSP-3D (auto = slot 0, slot N = N+1)"},f.convert)}`+
+      `<label>Emulator</label>${sel("ff-app",{"":"None","gpsp3d":"gpSP-3D: keep its saves in this folder"},f.app)}`+
+      `<label class="check"><input type="checkbox" id="ff-paused" ${f.paused?"checked":""}> Pause this folder</label>`]
+  ],async()=>{
+    const nf={id:v("ff-id"),label:v("ff-label"),path:v("ff-path"),type:v("ff-type"),paused:$("ff-paused").checked,
+      devices:CFG.devices.length&&CFG.devices.every((d,k)=>$("share"+k).checked)?"":CFG.devices.filter((d,k)=>$("share"+k).checked).map(d=>d.id).join(","),
+      rescan:+v("ff-rescan")||60,include:v("ff-inc"),ignore:$("ff-ign").value,convert:v("ff-conv"),app:v("ff-app"),versioning:v("ff-vers"),keep:+v("ff-keep")||0,days:+v("ff-days")||0};
+    if(CFG.devices.length&&!CFG.devices.some((d,k)=>$("share"+k).checked))throw new Error("Tick at least one device on the Sharing tab.");
+    const c=JSON.parse(JSON.stringify(CFG));if(i>=0)c.folders[i]=nf;else c.folders.push(nf);
+    await api("/api/config",c);await loadConfig();
+  },i>=0?async()=>{const c=JSON.parse(JSON.stringify(CFG));c.folders.splice(i,1);await api("/api/config",c);await loadConfig()}:null);
+}
+function editDevice(i,preset){
+  const d=i>=0?CFG.devices[i]:Object.assign({id:"",name:"",address:"dynamic",paused:false},preset||{});
+  openDlg(i>=0?"Edit Device ("+(d.name||d.id.slice(0,7))+")":"Add Device",[["General",
+    field("fd-id","Device ID",d.id,"On the computer: Syncthing › Actions › Show ID.")+field("fd-name","Device Name",d.name,"")+
+    field("fd-addr","Addresses",d.address,"<code>dynamic</code> finds it on this Wi-Fi by itself, or type <code>192.168.1.10:22000</code>.")+
+    `<label class="check"><input type="checkbox" id="fd-paused" ${d.paused?"checked":""}> Pause this device</label>`]],
+  async()=>{const nd={id:v("fd-id").toUpperCase(),name:v("fd-name"),address:v("fd-addr")||"dynamic",paused:$("fd-paused").checked};
+    const c=JSON.parse(JSON.stringify(CFG));if(i>=0)c.devices[i]=nd;else c.devices.push(nd);await api("/api/config",c);await loadConfig()},
+  i>=0?async()=>{const c=JSON.parse(JSON.stringify(CFG));c.devices.splice(i,1);await api("/api/config",c);await loadConfig()}:null);
+}
+function editSettings(){
+  openDlg("Settings",[["General",field("fs-name","Device Name",CFG.deviceName,"How this 3DS appears to other devices.")+
+    `<label class="check"><input type="checkbox" id="fs-exit" ${CFG.autoExit?"checked":""}> Go back to the HOME Menu once everything is in sync</label>`+
+    `<label class="check"><input type="checkbox" id="fs-night" ${CFG.nightMode?"checked":""}> Night mode: with the lid closed, turn the screens off and keep syncing (best on the charger). Off: the 3DS sleeps and stops syncing.</label><div class="hint">Off: the app stays connected while it's open, like Syncthing everywhere else.</div>`],
+   ["GUI",field("fs-port","Web Page Port",CFG.guiPort,"Takes effect next time the app starts.","number")+
+    field("fs-pw","Password",CFG.hasPassword?"••••••":"",CFG.hasPassword?"Leave as is to keep it; clear it to remove it.":"Optional. Anyone on your Wi-Fi can open this page without one.","password")+
+    `<div class="btns"><button type="button" onclick="if(confirm('Close the app on the 3DS?'))act('quit')">Close the app on the 3DS</button></div>`]],
+  async()=>{const c=JSON.parse(JSON.stringify(CFG));c.deviceName=v("fs-name");c.autoExit=$("fs-exit").checked;c.nightMode=$("fs-night").checked;c.guiPort=+v("fs-port")||8080;
+    const pw=$("fs-pw").value;if(pw!=="••••••")c.password=pw;await api("/api/config",c);await loadConfig()});
+}
+async function pauseFolder(i){const c=JSON.parse(JSON.stringify(CFG));c.folders[i].paused=!c.folders[i].paused;CFG=c;await saveConfig()}
+async function pauseDevice(i){const c=JSON.parse(JSON.stringify(CFG));c.devices[i].paused=!c.devices[i].paused;CFG=c;await saveConfig()}
+async function dismiss(id){await api("/api/dismiss?id="+encodeURIComponent(id),"");tick0()}
+function addOffered(of){editFolder(-1,{id:of.id,label:of.label,path:"sdmc:/"+(of.label||of.id).replace(/[^A-Za-z0-9 ._-]/g,"_"),devices:of.device})}
+async function browse(input,box){
+  const b=$(box);b.style.display="block";let path=$(input).value||"sdmc:/";
+  try{const j=await api("/api/browse?path="+encodeURIComponent(path));path=j.path;
+    const up=path.replace(/\/[^/]*\/?$/,"")||path;
+    b.innerHTML=`<div data-p="${esc(up.endsWith(":")?up+"/":up)}">⬆ ..</div>`+j.entries.filter(e=>e.dir).map(e=>`<div data-p="${esc(path.replace(/\/$/,"")+"/"+e.name)}">📁 ${esc(e.name)}</div>`).join("")+
+      `<div class="f">${j.entries.filter(e=>!e.dir).length} files here</div>`;
+    [...b.querySelectorAll("[data-p]")].forEach(el=>el.onclick=()=>{$(input).value=el.dataset.p;browse(input,box)});
+  }catch(e){b.innerHTML=`<div class="f">${esc(e.message)} It will be created when the folder syncs.</div>`}
+}
+function tick0(){api("/api/status").then(s=>{ST=s;drawStatus()}).catch(()=>{})}
+tick();
+</script>
+</body>
+</html>
